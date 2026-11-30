@@ -74,6 +74,8 @@ Your choices are saved in the plugin's bar entry in `~/.config/omarchy/shell.jso
 |---|---|---|---|
 | `shape` | Shape of the clear area | `circle` | `circle`, `band` |
 | `radius` | Circle radius or band half-height, in logical pixels | `120` | 4–2048 |
+| `circleRadius` | Circle radius remembered while the band is in use; restored when you switch back | — | 4–2048 |
+| `bandRadius` | Band half-height remembered while the circle is in use; restored when you switch back | — | 4–2048 |
 | `feather` | Width of the soft edge, in logical pixels | `32` | 0–1024 |
 
 ## Battery use

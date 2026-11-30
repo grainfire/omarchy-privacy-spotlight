@@ -26,10 +26,18 @@ BarWidget {
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
     function close() { editing = false }
-    function save(key, value) {
-        const entry = Object.assign({}, settings)
-        entry[key] = value
-        bar?.shell?.updateEntryInline(pluginId, entry)
+    function save(key, value) { saveAll({[key]: value}) }
+    function saveAll(changes) {
+        bar?.shell?.updateEntryInline(pluginId, Object.assign({}, settings, changes))
+    }
+    // Each shape remembers its own size: park the current radius under the
+    // shape being left and restore the one last used with the new shape.
+    function switchShape(next) {
+        if (next === shape) return
+        const fallback = next === "band" ? 100 : 120
+        const stored = setting(next + "Radius", fallback)
+        const restored = Number.isFinite(stored) ? Math.max(4, Math.min(2048, stored)) : fallback
+        saveAll({shape: next, [shape + "Radius"]: radius, radius: restored})
     }
     SpotlightLabels { id: labels }
     function t(key) {
@@ -141,7 +149,7 @@ BarWidget {
                     id: choices
                     options: [{value: "circle", label: root.t("circle")}, {value: "band", label: root.t("band")}]
                     value: root.shape
-                    onChanged: value => root.save("shape", value)
+                    onChanged: value => root.switchShape(value)
                 }
                 Text {
                     id: caption
