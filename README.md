@@ -3,7 +3,7 @@
 A privacy overlay for [Omarchy](https://omarchy.org). It blacks out your screens except for a soft circle (or a horizontal reading band) that follows your mouse pointer, so people looking over your shoulder can't read what's on your screen.
 
 - Clicks, scrolling and typing pass straight through to your apps.
-- Covers every monitor. Notifications still show on top.
+- Covers every monitor, including fullscreen apps and notifications.
 - Uses nothing while it's off: no processes, timers or watchers.
 - On an OLED screen, the blacked-out area is fully off.
 
@@ -46,11 +46,12 @@ If both entries exist, the spotlight uses the bar entry.
 | Action | What it does |
 |---|---|
 | Left-click the icon | Turn the spotlight on or off |
-| Right-click the icon | Choose **Circle** or **Band** and a size (S, M, L, XL) |
-| Scroll on the icon | Make it bigger or smaller, whether it's on or off |
+| Right-click the icon | Choose **Circle** or **Band** and a size (S, M, L, XL). While this menu is open, the blackout is dimmed so you can read it |
+| Middle-click the icon | Switch between **Circle** and **Band** |
+| Scroll on the icon | Step to the next bigger or smaller size, whether it's on or off. A size you set by hand in `shell.json` moves to the nearest preset in that direction |
 | Your shortcut | Turn it on or off |
 
-The icon is bright while the spotlight is on and dimmed while it's off.
+The icon is bright while the spotlight is on and dimmed while it's off. Its tooltip shows the current shape and size. Circle and Band each remember their own size.
 
 | Size | S | M | L | XL |
 |---|---:|---:|---:|---:|
@@ -73,7 +74,7 @@ Your choices are saved in the plugin's bar entry in `~/.config/omarchy/shell.jso
 | Key | Meaning | Default | Values |
 |---|---|---|---|
 | `shape` | Shape of the clear area | `circle` | `circle`, `band` |
-| `radius` | Circle radius or band half-height, in logical pixels | `120` | 4–2048 |
+| `radius` | Circle radius or band half-height, in logical pixels | `120` (circle), `100` (band) | 4–2048 |
 | `circleRadius` | Circle radius remembered while the band is in use; restored when you switch back | — | 4–2048 |
 | `bandRadius` | Band half-height remembered while the circle is in use; restored when you switch back | — | 4–2048 |
 | `feather` | Width of the soft edge, in logical pixels | `32` | 0–1024 |

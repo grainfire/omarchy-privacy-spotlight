@@ -10,22 +10,34 @@ BarWidget {
     readonly property string pluginId: "grainfire.privacy-spotlight"
     readonly property bool lit: bar?.shell?.isPluginOpen(pluginId) ?? false
     readonly property string shape: setting("shape", "circle") === "band" ? "band" : "circle"
-    readonly property real radius: {
-        const value = setting("radius", 120)
-        return Number.isFinite(value) ? Math.max(4, Math.min(2048, value)) : 120
-    }
+    readonly property real radius: clampRadius(setting("radius", defaultRadius(shape)), shape)
     readonly property var steps: shape === "band" ? [60, 100, 150, 200] : [120, 180, 240, 320]
-    readonly property int nearest: {
-        let index = 0
-        for (let i = 1; i < steps.length; i++)
-            if (Math.abs(steps[i] - radius) < Math.abs(steps[index] - radius)) index = i
-        return index
-    }
+    // The preset in use, or -1 for a size set by hand in shell.json.
+    readonly property int preset: steps.indexOf(radius)
+    readonly property string summary: t("size").arg(t(shape)).arg(Commons.I18n.formatNumber(radius))
     property int wheelRemainder: 0
     property bool editing: false
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
     function close() { editing = false }
+    // Each shape defaults to its M preset.
+    function defaultRadius(forShape) { return forShape === "band" ? 100 : 120 }
+    function clampRadius(value, forShape) {
+        return Number.isFinite(value) ? Math.max(4, Math.min(2048, value)) : defaultRadius(forShape)
+    }
+    // The preset `count` steps from the current size (sign = direction).
+    // A size between presets steps to the next preset in that direction.
+    function stepTarget(count) {
+        const ahead = count > 0 ? steps.filter(s => s > radius) : steps.filter(s => s < radius).reverse()
+        return ahead.length ? ahead[Math.min(Math.abs(count), ahead.length) - 1] : NaN
+    }
+    // Tell the open overlay to dim rather than black out while the popup
+    // is up; otherwise the overlay covers the popup itself.
+    function sendPreview() {
+        if (lit) bar?.shell?.summon(pluginId, JSON.stringify({preview: editing}))
+    }
+    onEditingChanged: sendPreview()
+    onLitChanged: if (lit && editing) sendPreview()
     function save(key, value) { saveAll({[key]: value}) }
     function saveAll(changes) {
         bar?.shell?.updateEntryInline(pluginId, Object.assign({}, settings, changes))
@@ -34,9 +46,7 @@ BarWidget {
     // shape being left and restore the one last used with the new shape.
     function switchShape(next) {
         if (next === shape) return
-        const fallback = next === "band" ? 100 : 120
-        const stored = setting(next + "Radius", fallback)
-        const restored = Number.isFinite(stored) ? Math.max(4, Math.min(2048, stored)) : fallback
+        const restored = clampRadius(setting(next + "Radius", defaultRadius(next)), next)
         saveAll({shape: next, [shape + "Radius"]: radius, radius: restored})
     }
     SpotlightLabels { id: labels }
@@ -69,9 +79,13 @@ BarWidget {
                 color: root.bar ? root.bar.barForeground : Commons.Color.foreground
             }
             pressFeedbackButtons: Qt.NoButton
-            tooltipText: root.t(root.lit ? "on" : "off")
+            tooltipText: root.t(root.lit ? "on" : "off").arg(root.summary)
+            // The bar shows the text captured on hover; refresh it in place
+            // when scrolling, toggling or switching shape under the pointer.
+            onTooltipTextChanged: if (tooltipHovered) root.bar?.showTooltip(button, tooltipText)
             onPressed: mouseButton => {
                 if (mouseButton === Qt.RightButton) root.editing = !root.editing
+                if (mouseButton === Qt.MiddleButton) root.switchShape(root.shape === "band" ? "circle" : "band")
                 if (mouseButton === Qt.LeftButton) {
                     root.close()
                     root.bar?.shell?.toggle(root.pluginId, "{}")
@@ -83,11 +97,11 @@ BarWidget {
                 if (Math.sign(root.wheelRemainder) !== direction) root.wheelRemainder = 0
                 const total = root.wheelRemainder + delta
                 const notches = Math.floor(Math.abs(total) / 120)
-                const last = root.steps.length - 1
-                const target = Math.max(0, Math.min(last, root.nearest + direction * notches))
-                const atLimit = direction > 0 ? target === last : target === 0
-                root.wheelRemainder = atLimit ? 0 : total % 120
-                if (target !== root.nearest) root.save("radius", root.steps[target])
+                if (!notches) { root.wheelRemainder = total; return }
+                const target = root.stepTarget(direction * notches)
+                const limit = root.steps[direction > 0 ? root.steps.length - 1 : 0]
+                root.wheelRemainder = !Number.isFinite(target) || target === limit ? 0 : total % 120
+                if (Number.isFinite(target)) root.save("radius", target)
             }
         }
     }
@@ -162,7 +176,7 @@ BarWidget {
                 Choices {
                     id: sizes
                     options: ["S", "M", "L", "XL"].map((key, i) => ({value: String(i), label: root.t(key)}))
-                    value: String(root.nearest)
+                    value: String(root.preset)
                     onChanged: value => root.save("radius", root.steps[Number(value)])
                 }
             }

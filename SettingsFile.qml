@@ -6,9 +6,10 @@ FileView {
     id: config
     readonly property string pluginId: "grainfire.privacy-spotlight"
     property var entry: ({})
-    readonly property real radius: bounded(entry.radius, 120, 4, 2048)
-    readonly property real feather: bounded(entry.feather, 32, 0, 1024)
     readonly property string shape: entry.shape === "band" ? "band" : "circle"
+    // Default to the shape's M preset (circle 120, band 100).
+    readonly property real radius: bounded(entry.radius, shape === "band" ? 100 : 120, 4, 2048)
+    readonly property real feather: bounded(entry.feather, 32, 0, 1024)
 
     function bounded(value, fallback, low, high) {
         return Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback

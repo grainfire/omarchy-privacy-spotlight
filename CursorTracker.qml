@@ -70,10 +70,9 @@ Item {
     onTrackingChanged: {
         cancel()
         discovery.active = false
-        if (tracking) {
-            lastMove = Date.now()
-            schedule(1)
-        }
+        // Don't mark a move here: a keypress also ends idle. The first reply
+        // switches to fast polling only if the pointer really moved.
+        if (tracking) schedule(1)
     }
     Component.onCompleted: if (tracking) schedule(1)
     Timer { id: next; onTriggered: tracker.request() }
@@ -108,14 +107,13 @@ Item {
                     const pid = lines[0].trim()
                     if (!/^[1-9][0-9]*$/.test(pid)) continue
                     reader.path = "/proc/" + pid + "/comm"
-                    const live = reader.text().trim() === "Hyprland"
+                    // Never switch to a stale folder from an earlier session.
+                    if (reader.text().trim() !== "Hyprland") continue
                     const stamp = /_(\d+)_(\d+)$/.exec(name)
                     const seconds = stamp ? Number(stamp[1]) : 0
                     const fraction = stamp ? Number(stamp[2]) : 0
-                    if (!best || live > best.live || (live === best.live &&
-                            (seconds > best.seconds || (seconds === best.seconds && fraction > best.fraction)))) {
-                        best = {name, live, seconds, fraction}
-                    }
+                    if (!best || seconds > best.seconds || (seconds === best.seconds && fraction > best.fraction))
+                        best = {name, seconds, fraction}
                 }
                 if (best) tracker.instance = best.name
                 discovery.active = false
