@@ -27,11 +27,13 @@ To move an existing icon to the right, run `omarchy bar move grainfire.privacy-s
 
 ### Keyboard shortcut (optional)
 
-Add a binding to `~/.config/hypr/bindings.lua`, using any key combination that's free on your system, for example:
+The marketplace install leaves your keybindings unchanged. We suggest **Super + Ctrl + Alt + P**. If you already have a shortcut for Privacy Spotlight, keep it or edit that line instead of adding another. Otherwise, check that the keys are free and add this line to `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.bind("SUPER + CTRL + ALT + SHIFT + P", "Privacy Spotlight", "omarchy-shell shell toggle grainfire.privacy-spotlight '{}'")
+o.bind("SUPER + CTRL + ALT + P", "Privacy Spotlight", "omarchy-shell shell toggle grainfire.privacy-spotlight '{}'")
 ```
+
+If those keys are taken, choose a different combination. Disabling or uninstalling the plugin leaves the binding in place. Remove the line to free the keys.
 
 The plugin is enabled by its bar icon. If you remove the icon from the bar, the shortcut stops working too. To use the shortcut without the icon, add an entry to the top-level `plugins` array in `~/.config/omarchy/shell.json`. It can hold your settings too. For example, this entry opens a reading band with a half-height of 150 logical pixels:
 
