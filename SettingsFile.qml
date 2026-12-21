@@ -7,7 +7,7 @@ FileView {
     readonly property string pluginId: "grainfire.privacy-spotlight"
     property var entry: ({})
     readonly property string shape: entry.shape === "band" ? "band" : "circle"
-    // Default to the shape's M preset (circle 120, band 100).
+    // Defaults: circle 120 (Small, S) and band 100 (Medium, M).
     readonly property real radius: bounded(entry.radius, shape === "band" ? 100 : 120, 4, 2048)
     readonly property real feather: bounded(entry.feather, 32, 0, 1024)
 

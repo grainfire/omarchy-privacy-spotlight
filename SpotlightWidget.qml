@@ -20,7 +20,7 @@ BarWidget {
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
     function close() { editing = false }
-    // Each shape defaults to its M preset.
+    // Defaults: circle 120 (Small, S) and band 100 (Medium, M).
     function defaultRadius(forShape) { return forShape === "band" ? 100 : 120 }
     function clampRadius(value, forShape) {
         return Number.isFinite(value) ? Math.max(4, Math.min(2048, value)) : defaultRadius(forShape)

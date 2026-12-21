@@ -51,6 +51,8 @@ If both entries exist, the spotlight uses the bar entry.
 | Scroll on the icon | Step to the next bigger or smaller size, whether it's on or off. A size you set by hand in `shell.json` moves to the nearest preset in that direction |
 | Your shortcut | Turn it on or off |
 
+On Omarchy builds that include [PR #23943](https://github.com/omacom/omarchy/pull/23943), **Close all windows** (default **Ctrl+Alt+Delete**) also turns off Privacy Spotlight. Omarchy 4.6.1 leaves the spotlight on. To turn off only the spotlight, click its icon or use your own shortcut.
+
 The icon is bright while the spotlight is on and dimmed while it's off. Its tooltip shows the current shape and size. Circle and Band each remember their own size.
 
 | Size | S | M | L | XL |
